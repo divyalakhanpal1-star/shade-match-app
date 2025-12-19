@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shade Match</title>
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont;
+  background: #000;
+  color: #fff;
+  text-align: center;
+}
+video {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 16px;
+}
+button {
+  padding: 14px 24px;
+  font-size: 18px;
+  border-radius: 12px;
+  border: none;
+  margin-top: 20px;
+}
+#result {
+  margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<h2>Shade Match</h2>
+<video id="video" autoplay playsinline></video>
+<br>
+<button onclick="scan()">Analyse</button>
+<div id="result"></div>
+
+<script>
+const video = document.getElementById('video');
+
+navigator.mediaDevices.getUserMedia({
+  video: { facingMode: "user" }
+}).then(stream => {
+  video.srcObject = stream;
+});
+
+function scan() {
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0);
+
+  const x = canvas.width * 0.5;
+  const y = canvas.height * 0.55;
+  const pixel = ctx.getImageData(x, y, 1, 1).data;
+
+  const r = pixel[0];
+  const g = pixel[1];
+  const b = pixel[2];
+
+  let undertone = "Neutral";
+  if (b > r + 10) undertone = "Cool";
+  if (r > b + 10) undertone = "Warm";
+
+  document.getElementById('result').innerHTML =
+    `<h3>Undertone: ${undertone}</h3>
+     <p>Suggested brands:</p>
+     <p>NARS · MAC · Huda Beauty</p>`;
+}
+</script>
+
+</body>
+</html>
